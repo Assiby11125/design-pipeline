@@ -79,7 +79,7 @@ Classify the task during Stage 1 Recon and record both in `spec.md`:
    - Update `.pipeline/<slug>/spec.md` (from `./templates/spec.md`) after each answer: move answered items from `## Open questions` to `## Decision log` with plain-language rationale. Mark unused sections `N/A — <1-line reason>` — **never invent state machines, queues, or abstractions just to fill sections**.
 3. **Cold Bidirectional Spec Review**:
    - Spawn a cold sub-agent with `./templates/review-brief.md` (`Job: review-spec`) targeting `.pipeline/<slug>/spec.md`.
-   - Triage findings into `spec.md` `## Review log`: accept -> tighten/simplify `spec.md`; reject -> cite concrete evidence. Max 2 rounds.
+   - Triage findings into `spec.md` `## Review log`: accept -> tighten/simplify `spec.md`; reject -> cite concrete evidence. Cap per Hard Rule 4.
    - Gate: `## Open questions` empty, user confirms V1 scope, zero unrejected `blocking` findings -> set `Status: ready`.
 
 *(Session break in `Full` tier)*: If context is getting long, fill `./templates/handoff.md` -> `.pipeline/<slug>/handoff.md` and give the user a one-line prompt to continue from Stage 2 in a fresh session; otherwise continue directly.
