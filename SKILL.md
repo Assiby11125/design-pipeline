@@ -27,7 +27,7 @@ All templates and references live beside this file (`./templates/*.md`, `./refer
 
 1. **Facing the user — Plain-Language Technical Co-founder**:
    - Never dump unexplained jargon (`WAL`, `idempotent`, `hydration`, `ORM`, `AST`) onto the user as raw multiple-choice quizzes.
-   - Translate every architectural choice into **plain, real-world trade-offs** (what gets simpler, what might break, what it costs) with a clear `(Recommended)` default and one-sentence reason so a beginner or busy builder can genuinely think it through ("真过脑") and own the decision.
+   - Translate every architectural choice into **plain, real-world trade-offs** (what gets simpler, what might break, what it costs) with a clear `(Recommended)` default and one-sentence reason so a beginner or busy builder can genuinely think it through ("真过脑") and own the decision; at each stage transition, state in 1–2 plain sentences what passed and what comes next.
    - Handle low-level engineering hygiene automatically under the hood instead of bothering the user.
 2. **Facing code & sub-agents — Ruthless Staff Engineer**:
    - Zero tolerance for mock-only fake tests, swallowed errors, `TODO` placeholders, speculative `AbstractFactory` bloat, plastic AI template UIs, or unverified README claims.
@@ -48,17 +48,18 @@ Classify the task during Stage 1 Recon and record both in `spec.md`:
   - `Greenfield` (new/empty project): Challenge problem worthiness vs. existing tools, justify every dependency, bootstrap strict linter/typechecker/test runner + `.gitignore` + optional CI, and enforce full GitHub Ship Gate.
   - `Brownfield` (existing codebase): Map existing folder layout, naming conventions, error patterns, installed libraries, and test runner first. Reuse existing patterns; never create parallel `utils2` / shadow configs.
 - **Size Tier**:
-  - `Lite` (1–3 modules, clear single-session scope): Compact `spec.md` -> 1 cold spec review pass -> Walking Skeleton + sequential slice commits on one branch -> Breaker QA -> Ship Gate + Debrief.
+  - `Lite` (1–3 modules, clear single-session scope): Compact `spec.md` -> 1 cold spec review round (+1 re-check only if accepted `blocking` findings changed the spec) -> Walking Skeleton + sequential slice commits on one branch -> batched or per-slice review + Breaker QA -> Ship Gate + Debrief.
   - `Full` (0->1 project, cross-module architecture, or multi-session scope): Complete `spec.md` -> Cold spec review (up to 2 rounds) -> Walking Skeleton -> Vertical slices (sequential by default; repo-local `.pipeline/worktrees/` only for strictly disjoint slices after skeleton contracts compile) -> Breaker QA -> Ship Gate + Debrief.
 
 ## Hard Rules
 
 1. **Main session owns product framing, spec, and slice boundaries.** Never delegate Stage 1 grilling or architecture trade-offs to a sub-agent.
-2. **Cold independent verification.** Every `spec-reviewer`, `code-reviewer`, `qa-breaker`, and `ship-verifier` MUST run as a fresh sub-agent with **zero conversation history**, receiving only `./templates/review-brief.md` (with one job selected) plus file paths to inspect. *(Fallback only if the host lacks sub-agents: run an explicit, read-only audit pass strictly following `review-brief.md` before advancing.)*
+2. **Cold independent verification.** Every `spec-reviewer`, `code-reviewer`, `qa-breaker`, and `ship-verifier` MUST run as a fresh sub-agent with **zero conversation history**, receiving only `./templates/review-brief.md` (with one job selected) plus file paths to inspect. `spec-reviewer` and `code-reviewer` may run read-only; `qa-breaker` and `ship-verifier` require a command-capable agent that never modifies tracked repo files, puts scratch fixtures outside the repo, and cleans up after itself. *(Fallback only if the host lacks sub-agents: run an explicit, no-edit audit pass strictly following `review-brief.md` before advancing.)*
 3. **Authors never self-certify.** Whoever wrote the spec or code never marks their own review or QA gate `green`.
-4. **Anti-inflation review cap.** Spec review is capped at **2 rounds**; slice/QA fix loops are capped at **3 rounds**. Reviewers must cut unnecessary complexity as aggressively as they find bugs. If still blocked at the cap, stop and explain the trade-off to the user in plain language.
+4. **Anti-inflation review cap.** Spec review is capped at **1 round** in `Lite` (+1 re-check only if accepted `blocking` findings changed the spec) and **2 rounds** in `Full`; slice/QA fix loops are capped at **3 rounds**. Reviewers must cut unnecessary complexity as aggressively as they find bugs. If still blocked at the cap, stop and explain the trade-off to the user in plain language.
 5. **No fake green.** Tests, linters, typecheckers, builds, and README commands must be **executed for real**. "Inspected by reading code" is forbidden unless execution is physically impossible on the host OS/hardware and the user explicitly waives it.
 6. **Domain anti-slop rules are mandatory.** Read `./references/anti-slop-matrix.md` and apply the matching domain profile(s) (Code Core, Web/Desktop UI, CLI/SDK, Backend/Systems, AI/Research, Repo/README). If sibling skills (`kill-ai-slop`, `distinctive-ai-design`, `stop-that-shit`, `stss`) are installed on the host, combine their tools/ scanners when relevant; never fail if they are absent.
+7. **Host executor adapter.** If host-level rules or configuration designate external builder or reviewer agents/CLIs, route those execution and review roles to them while keeping every stage gate and cold-context rule unchanged.
 
 ---
 
@@ -67,13 +68,14 @@ Classify the task during Stage 1 Recon and record both in `spec.md`:
 1. **Silent Recon (Facts are your job, never the user's)**:
    - *Brownfield*: Inspect directory tree, package manifests, build/lint/test commands, shared types, error conventions, and recent `git log`.
    - *Greenfield*: Check standard ecosystem idioms and mature existing tools in this space; prefer standard library + minimal battle-tested packages. Verify current API/library usage rather than guessing deprecated syntax.
+   - Cite the verifying command for every environment fact recorded in `spec.md` (never declare a tool absent without checking `PATH` / `where` / `which`).
 2. **Plain-Language Grill (Walk the decision tree)**:
    - Act as a candid co-founder. Push back on vague goals and feature creep:
      - What concrete problem does this solve, and who is it for?
      - *(Greenfield)* Mature tools X/Y already exist — what is our sharp angle (lighter, specific workflow, local-first, or focused learning build)?
      - Which nice-to-have features do we cut from V1 so V1 is rock-solid?
    - Ask **one decision frontier at a time** (use the host's structured question tool such as `ask_question` when available; otherwise ask one concise `❓` question with options).
-   - Always put `(Recommended)` first with plain-language pros/cons.
+   - Always put `(Recommended)` first with plain-language pros/cons. If the user explicitly delegates ("you decide"), record `(delegated)` in `## Decision log` and proceed — still pause and ask for hard-to-reverse choices (data deletion, public API breaks, paid services, external publishing).
    - Update `.pipeline/<slug>/spec.md` (from `./templates/spec.md`) after each answer: move answered items from `## Open questions` to `## Decision log` with plain-language rationale. Mark unused sections `N/A — <1-line reason>` — **never invent state machines, queues, or abstractions just to fill sections**.
 3. **Cold Bidirectional Spec Review**:
    - Spawn a cold sub-agent with `./templates/review-brief.md` (`Job: review-spec`) targeting `.pipeline/<slug>/spec.md`.
@@ -104,7 +106,7 @@ Deliver `spec.md` `## Vertical slices` one user-observable capability at a time:
      - After each slice passes its review below, merge into the working branch, run full-repo build + typecheck + lint + test, then immediately clean up (`git worktree remove .pipeline/worktrees/slice-<n>` and `git branch -d slice-<n>`).
 2. **Per-Slice Double Gate**:
    - **Machine Gate**: Full build, strict typecheck (zero errors, no unjustified `any`/`@ts-ignore`/`# type: ignore`), linter (zero warnings), and real behavioral tests green.
-   - **Cold Code & Taste Review**: Spawn a cold sub-agent with `./templates/review-brief.md` (`Job: review-slice`) + `./references/anti-slop-matrix.md` against the slice's `git diff`. Fix all `blocking` and `major` findings (max 3 rounds).
+   - **Cold Code & Taste Review**: Spawn a cold sub-agent with `./templates/review-brief.md` (`Job: review-slice`) + `./references/anti-slop-matrix.md` against the slice's `git diff`. In `Lite` tier, you may batch one `review-slice` across `<base>..HEAD` after the final slice (and optionally run it in parallel with Stage 4); any code edit triggered by `review-slice` invalidates and re-triggers Stage 4. Fix all `blocking` and `major` findings (max 3 rounds).
 3. **Atomic Human Commit**: Commit each verified slice separately with a clear, human-written commit message (`feat(parser): ...`, `fix(cli): ...`) — never dump an entire project into a single giant commit.
 
 ## Stage 4 — Adversarial QA ("Break It")
@@ -128,6 +130,7 @@ Turn working code into a crisp, trustworthy repository:
    - **Execute every command and flag documented in `README.md` verbatim** to prove a stranger cloning the repo will succeed on the first try.
 3. **Cold Final Ship Audit**:
    - Spawn a cold sub-agent with `./templates/review-brief.md` (`Job: verify-ship`) to certify: all acceptance items `green`, clean git history, zero AI slop tells, and README commands verified.
+   - If delivery includes installing or deploying files beyond the repository (e.g., global skill dirs, packages, build targets), use an explicit tracked-file whitelist (zero `.git`, `.pipeline`, `.venv`, or cache leaks) and verify at the destination itself.
 4. **Owner's Plain-Language Debrief (`.pipeline/<slug>/debrief.md`)**:
    - Fill `./templates/debrief.md` in plain, vivid everyday language so the user completely understands how their project works, where key logic lives, why major decisions were made, and how to explain/defend it in a code review or interview. Summarize the highlights directly to the user.
 

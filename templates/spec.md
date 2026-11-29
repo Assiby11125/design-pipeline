@@ -14,6 +14,7 @@ Status: draft | grilled | ready | shipped
 
 ## 3. Recon & Constraints
 - **Existing patterns to reuse** *(Brownfield)* / **Chosen stack** *(Greenfield)*:
+- **Verified environment facts**: Tool versions/paths with the exact verifying command used (`where`/`which`/`--version`).
 - **Runtime & OS targets**: (e.g., Windows + macOS/Linux, Node >=22, Python >=3.12, modern browsers)
 - **External dependency budget**: Standard library first. List every new third-party package and the concrete gap it solves:
   | Package | Why stdlib / existing deps are insufficient |

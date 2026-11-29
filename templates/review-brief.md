@@ -18,14 +18,14 @@ Attack from **both** directions — prevent broken builds AND prevent over-engin
 5. **Brownfield mismatch**: Does the spec invent parallel helpers/configs instead of reusing existing repo conventions?
 
 ### Job B: `review-slice` (Code, Security & Taste Audit)
-Inspect the slice `git diff` and touched files against `spec.md` and `anti-slop-matrix.md`:
+Inspect the slice `git diff` (or `<base>..HEAD` when batched in `Lite` tier) and touched files against `spec.md` and `anti-slop-matrix.md`:
 1. **Boundary & Contract**: Changes stay within `Files owned`; public signatures and error behavior match `spec.md`.
 2. **Security on entry points**: Authz checks present; untrusted input never reaches shell, SQL, path traversal, template, or deserializer sinks unvalidated; zero hardcoded secrets.
 3. **Real behavioral tests**: Tests verify real consumer-visible behavior and failure cases — flag mock-heavy tests that mock out the unit's own core collaborators to fake pass!
 4. **Code Taste & Anti-Slop**: Flag swallowed errors (`catch {}` / bare `except`), `TODO` / placeholder fallbacks, unjustified `any` / `# type: ignore`, redundant wrapper classes, AI narration comments, or plastic template UI tells (if frontend).
 
 ### Job C: `break-it` (Stage 4 Adversarial QA)
-You are a black-box/grey-box QA engineer trying to break the build. **Reading code without running it is forbidden.**
+You are a black-box/grey-box QA engineer trying to break the build (requires a command-capable agent). **Reading code without running it is forbidden.** Never modify tracked repository files; put any scratch fixtures in a temp directory outside the repo and delete it before reporting.
 1. Run the static gates (build, typecheck, lint, test suite) and every `A1..An` command from `spec.md`.
 2. Construct and execute **at least 3 hostile / edge scenarios** for this domain (e.g., empty input, malformed/huge payload, invalid flags, missing file/permission, paths with spaces & Unicode, rapid/empty UI interaction).
 3. Check that expected user mistakes produce clear human error messages + proper non-zero exit/status codes (not raw stack traces or silent wrong output).
@@ -36,11 +36,11 @@ Output this exact execution table (plus a Findings table if anything is `red`):
 |---|---|---|---|---|
 
 ### Job D: `verify-ship` (Stage 5 Final GitHub Gate)
-Certify the repository is ready for public GitHub scrutiny:
+Certify the repository is ready for public GitHub scrutiny (requires a command-capable agent; never modify tracked repo files):
 1. `git status --ignored` & `git log --oneline`: Working tree clean; commits are atomic and human-readable; zero secrets, build artifacts, caches, or `.pipeline` traces in tracked files or `.gitignore`.
 2. Manifest hygiene: Every declared dependency is actually used.
 3. `README.md` audit: Zero AI hype/emoji spam/fake badges/defensive filler; **execute every documented install, build, and usage command verbatim** and confirm outputs/flags match reality.
-4. Confirm every `spec.md` acceptance criterion `A1..An` has executed proof.
+4. Confirm every `spec.md` acceptance criterion `A1..An` has executed proof. If delivery includes installing or deploying files outside the repo, verify at the destination (whitelist copy, no `.git`/`.pipeline`/venv leak, checks pass at target).
 
 ---
 

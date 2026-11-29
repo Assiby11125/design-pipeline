@@ -12,6 +12,7 @@ Apply **Section 1 + Section 6** to every project, plus every **Domain Profile (S
 - **Zero type escapes**: No `any`, `as unknown as X`, `@ts-ignore`, `# type: ignore`, or `unsafe` without a one-line comment proving why the type system cannot express it.
 - **Zero AI comment litter**: Delete comments that restate the code (`// Initialize state`, `// Loop through items`) or narrate edit history (`// Added fix for...`). Comment **why** (invariants, non-obvious edge cases), never **what**.
 - **Zero mock-theater tests**: A test that mocks its own module's internal helpers and asserts `expect(mock).toHaveBeenCalled()` proves nothing. Exercise real inputs through real code paths (temp directories, in-memory SQLite, local test server, real parser fixtures). Mock only external network APIs, clocks, or paid services.
+- **Zero machine-locked paths**: Never hardcode personal user paths (`C:\Users\...`, `/Users/...`, `/home/...`) in source code, tests, scripts, or docs; resolve dynamically from repo root, CLI args, or OS environment variables (`%USERPROFILE%`, `LOCALAPPDATA`, `HOME`).
 
 ---
 
@@ -37,8 +38,9 @@ Apply **Section 1 + Section 6** to every project, plus every **Domain Profile (S
   - `--version` / `-V` prints version and exits `0` (for standalone CLIs).
   - Invalid flags or bad input print a clear human remedy to `stderr` and exit **non-zero** (never exit `0` on failure, never dump raw stack traces for bad user arguments).
   - Keep `stdout` clean for primary output/JSON so Unix pipes (`|`) work; send progress/warnings to `stderr`.
-- **Cross-platform filesystem safety**:
+- **Cross-platform filesystem & encoding safety**:
   - Always use `path` / `pathlib` APIs — never string-concatenate `/` or `\`.
+  - Pass explicit `encoding="utf-8"` on all text file reads/writes, and guard console output (`stdout`/`stderr`) so printing non-ASCII/Unicode paths never crashes under legacy code pages (e.g., Windows `gbk` / `-X utf8=0`).
   - Test paths containing **spaces and non-ASCII (e.g., Chinese) characters** on Windows/POSIX.
   - Handle Ctrl+C / `SIGINT` cleanly without leaving corrupt partial output files (write temp + atomic rename when mutating important files).
 
@@ -54,7 +56,6 @@ Apply **Section 1 + Section 6** to every project, plus every **Domain Profile (S
 
 ## 5. AI / ML / Research / Experiment Profile
 
-- **Zero machine-locked paths**: Never hardcode `C:\Users\...`, `/Users/...`, or absolute dataset paths in source code; resolve relative to repo root, CLI args, or config/env with clear missing-data instructions.
 - **Deterministic & reproducible**: Fix and log random seeds; pin dependency versions (`pyproject.toml` / lockfile); separate configuration from logic.
 - **No notebook/metric slop**: Core logic belongs in importable, tested `.py`/source modules — never trapped only inside out-of-order `.ipynb` cells. Include a tiny synthetic/fixture smoke test (`<15s`) proving training/inference/evaluation actually runs end-to-end without NaN or shape crashes. Never fabricate benchmark numbers or baseline comparisons.
 

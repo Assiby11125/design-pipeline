@@ -1,6 +1,6 @@
 # 项目复盘卡（Owner's Debrief）：<项目名称>
 
-> 这份卡片保存在本地 `.pipeline/<slug>/debrief.md`（已自动对 Git 隐身，不会传到 GitHub），专门用大白话帮你彻底吃透自己的项目——不管是以后自己改代码，还是别人/面试官问起，你都能讲得明明白白。
+> Write this debrief in the user's language (the Chinese headings below are examples; adapt them to match the user's language). 这份卡片保存在本地 `.pipeline/<slug>/debrief.md`（已自动对 Git 隐身，不会传到 GitHub），专门用大白话帮你彻底吃透自己的项目——不管是以后自己改代码，还是别人/面试官问起，你都能讲得明明白白。
 
 ## 1. 一句话讲透：这项目到底干了啥？
 - **解决的真问题**：
