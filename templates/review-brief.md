@@ -1,59 +1,59 @@
-# Cold Review Brief
+# 冷启动独立审查单
 
-Target: `<path to spec.md | git diff command/range | repo root>`
-Spec reference: `.pipeline/<slug>/spec.md`
-Anti-slop checklist: `<path to references/anti-slop-matrix.md>`
+待检目标：`<spec.md 路径 | git diff 命令或提交范围 | 仓库根目录>`
+对应方案：`.pipeline/<slug>/spec.md`
+防屎山清单：`<references/anti-slop-matrix.md 路径>`
 
-You are a cold-start independent reviewer with **no conversation history**. Read the repository, the spec, and the anti-slop checklist directly. Never ask the caller for facts you can inspect in the workspace.
+你是一名**零历史上下文**的冷启动独立审查员。请直接读取仓库文件、技术方案与防屎山清单，不要向派发方反问任何能在工作区里查到的事实。
 
-## Active Job
-*(Caller: keep exactly ONE job block below and delete the other three before dispatching.)*
+## 当前任务
+*（派发方注意：派发前只保留下面四个任务块中的一个，删掉另外三个。）*
 
-### Job A: `review-spec` (Bidirectional Spec Audit)
-Attack from **both** directions — prevent broken builds AND prevent over-engineered AI bloat:
-1. **Unstated fatal assumptions**: Will OS differences, missing state, auth boundaries, or library limits break Stage 2/3?
-2. **Unobservable acceptance**: Any `A<n>` item that cannot be proven by executing a real command or real UI flow?
-3. **Unhandled failure modes**: External I/O, corrupt input, or partial failure paths missing clear recovery?
-4. **Over-engineering & YAGNI cut (Crucial)**: Flag unnecessary third-party dependencies, single-implementation interfaces/factories, invented state machines/queues nobody asked for, or scope creep violating `## 2. Explicit Non-Goals`.
-5. **Brownfield mismatch**: Does the spec invent parallel helpers/configs instead of reusing existing repo conventions?
+### 任务 A：`审方案`（双向方案审查）
+同时从“防翻车”和“砍过度设计”两个方向审查 `spec.md`：
+1. **未挑明的致命假设**：操作系统差异、缺失状态、权限边界或第三方库限制会不会在阶段二/三直接炸掉？
+2. **不可实测的验收标准**：有没有任何 `A<n>` 验收项无法靠真实命令或真实界面操作证明？
+3. **漏掉的失败路径**：外部读写、脏输入或半途失败是不是缺少清晰的恢复与白话报错？
+4. **过度设计与多余抽象（重点）**：抓出没必要的第三方包、只有一个实现的抽象接口/工厂类、没人要的状态机/队列，以及违背 `## 2. 第一版明确不做清单` 的需求蔓延。
+5. **存量项目水土不服**：方案有没有无视现有目录和规范，另起炉灶造重复工具或影子配置？
 
-### Job B: `review-slice` (Code, Security & Taste Audit)
-Inspect the slice `git diff` (or `<base>..HEAD` when batched in `Lite` tier) and touched files against `spec.md` and `anti-slop-matrix.md`:
-1. **Boundary & Contract**: Changes stay within `Files owned`; public signatures and error behavior match `spec.md`.
-2. **Security on entry points**: Authz checks present; untrusted input never reaches shell, SQL, path traversal, template, or deserializer sinks unvalidated; zero hardcoded secrets.
-3. **Real behavioral tests**: Tests verify real consumer-visible behavior and failure cases — flag mock-heavy tests that mock out the unit's own core collaborators to fake pass!
-4. **Code Taste & Anti-Slop**: Flag swallowed errors (`catch {}` / bare `except`), `TODO` / placeholder fallbacks, unjustified `any` / `# type: ignore`, redundant wrapper classes, AI narration comments, or plastic template UI tells (if frontend).
+### 任务 B：`审切片`（代码、安全与品味审查）
+对照 `spec.md` 与 `anti-slop-matrix.md`，逐行核查本切片的 `git diff`（轻量档合并审查时为 `<基准提交>..HEAD`）及改动文件：
+1. **边界与契约**：改动是否严格留在 `负责文件` 内；公开签名与报错行为是否与 `spec.md` 一致。
+2. **入口安全**：权限校验是否到位；不可信输入是否未经校验就流向命令行、数据库查询、路径拼接、模板渲染或反序列化；零硬编码密钥。
+3. **真实行为测试**：测试是否验证了真实使用行为与失败路径——抓出把自身核心协作者全替换成假模拟来凑通过的伪测试！
+4. **代码品味与防屎山**：抓出吞报错（`catch {}` / 裸 `except`）、`TODO` 与占位兜底、无理由的 `any` / `# type: ignore`、多余包装类、废话注释、以及塑料模板界面特征（若含前端）。
 
-### Job C: `break-it` (Stage 4 Adversarial QA)
-You are a black-box/grey-box QA engineer trying to break the build (requires a command-capable agent). **Reading code without running it is forbidden.** Never modify tracked repository files; put any scratch fixtures in a temp directory outside the repo and delete it before reporting.
-1. Run the static gates (build, typecheck, lint, test suite) and every `A1..An` command from `spec.md`.
-2. Construct and execute **at least 3 hostile / edge scenarios** for this domain (e.g., empty input, malformed/huge payload, invalid flags, missing file/permission, paths with spaces & Unicode, rapid/empty UI interaction).
-3. Check that expected user mistakes produce clear human error messages + proper non-zero exit/status codes (not raw stack traces or silent wrong output).
+### 任务 C：`破坏性验收`（阶段四专找茬实测）
+你是专挑毛病的黑盒/灰盒测试工程师（须由可执行命令的代理担任）。**严禁只看代码不运行。** 严禁修改任何受控仓库文件；临时测试夹具必须建在仓库外的临时目录并在汇报前删干净。
+1. 从零实跑全部静态门禁（构建、类型检查、代码规范、测试套件）以及 `spec.md` 中的每一条 `A1..An` 验收命令。
+2. 针对当前项目类型构造并实跑**至少 3 组极端/异常场景**（空输入、畸形或超大载荷、非法参数、缺文件或无权限、含空格与中文路径、连点或空态界面等）。
+3. 核实预期内的用户误操作都能输出清晰的中文/人话报错与正确非零退出码/状态码（不吐原始堆栈，不静默产出错误结果）。
 
-Output this exact execution table (plus a Findings table if anything is `red`):
+按以下实跑表输出（如有任意 `未通过` 项，再附下方问题表）：
 
-| Check / Hostile Scenario | Exact Command or Action Run | Exit / Result | Evidence (key output lines) | Verdict (`green`/`red`) |
-|---|---|---|---|---|
+| 检查项 / 极端场景 | 实际执行的命令或操作 | 退出码 / 结果 | 关键输出证据 | 判定（`通过`/`未通过`） |
+| --- | --- | --- | --- | --- |
 
-### Job D: `verify-ship` (Stage 5 Final GitHub Gate)
-Certify the repository is ready for public GitHub scrutiny (requires a command-capable agent; never modify tracked repo files):
-1. `git status --ignored` & `git log --oneline`: Working tree clean; commits are atomic and human-readable; zero secrets, build artifacts, caches, or `.pipeline` traces in tracked files or `.gitignore`.
-2. Manifest hygiene: Every declared dependency is actually used.
-3. `README.md` audit: Zero AI hype/emoji spam/fake badges/defensive filler; **execute every documented install, build, and usage command verbatim** and confirm outputs/flags match reality.
-4. Confirm every `spec.md` acceptance criterion `A1..An` has executed proof. If delivery includes installing or deploying files outside the repo, verify at the destination (whitelist copy, no `.git`/`.pipeline`/venv leak, checks pass at target).
+### 任务 D：`发版终审`（阶段五 GitHub 交付核验）
+核验仓库是否达到公开发布 GitHub 的水准（须由可执行命令的代理担任，严禁修改任何受控仓库文件）：
+1. 核查 `git status --ignored` 与 `git log --oneline`：工作区干净；提交记录原子清晰；追踪文件与 `.gitignore` 中零密钥、零构建产物、零缓存、零 `.pipeline` 痕迹。
+2. 依赖清单卫生：声明的每个依赖都确实被代码用到。
+3. `README.md` 核验：零表情轰炸、零营销空话、零假徽章、零防御性废话；**原样实跑文档里写出的每一条安装、构建与使用命令**，确认参数和输出与现实一致。
+4. 确认 `spec.md` 中每条 `A1..An` 都有实跑证据。若交付包含向仓库外目录安装或分发文件，须在目标目录实地核验（白名单复制、无 `.git`/`.pipeline`/虚拟环境泄露、目标处检查通过）。
 
 ---
 
-## Output Format (for `review-spec`, `review-slice`, and any failures in `break-it` / `verify-ship`)
+## 输出格式（用于 `审方案`、`审切片`，以及 `破坏性验收` / `发版终审` 中的未通过项）
 
-| # | Severity | Location (`file:line` or `§Section`) | Defect / Bloat | Evidence (quote exact line or command output) | Minimal Fix |
-|---|---|---|---|---|---|
+| 序号 | 严重级别 | 位置（`文件:行号` 或 `章节`） | 缺陷或冗余说明 | 证据（引用原文行或命令输出） | 最小修复建议 |
+| --- | --- | --- | --- | --- | --- |
 
-- `blocking`: Broken behavior, security hole, fake/unrun test, leaked secret/artifact, broken README command, or severe architectural bloat.
-- `major`: Will hurt maintainability, UX, error clarity, or code taste if shipped.
-- `minor`: Small naming or polish nit.
+- `阻断`：功能损坏、安全漏洞、假测试/未运行测试、密钥或脏文件泄露、`README.md` 命令跑不通、严重架构膨胀。
+- `重要`：虽能跑但上线后会明显伤害可维护性、交互体验、报错清晰度或代码品味。
+- `轻微`：命名或细节打磨建议。
 
-Rules:
-- Zero praise, zero document summaries. Findings and execution tables only.
-- Zero findings is valid **only** after listing the exact files/sections checked and commands executed.
-- Propose the smallest subtraction or fix that resolves the defect; never propose a grand redesign.
+审查纪律：
+- 零客套夸奖、零复述文档摘要；只给问题表与实跑表。
+- 只有在列出实际核查过的全部文件/章节及执行过的命令后，才允许给出“零问题”结论。
+- 始终给出能解决问题的最小减法或最小改法，严禁顺手提推倒重构方案。

@@ -1,79 +1,79 @@
-# Anti-Slop & Craftsmanship Matrix
+# 防屎山与工程品味核查表
 
-Apply **Section 1 + Section 6** to every project, plus every **Domain Profile (Sections 2–5)** that matches the project. Reviewers treat violations of these rules as `blocking` or `major`.
-
----
-
-## 1. Universal Code & Test Anti-Slop (All Projects)
-
-- **Zero hollow implementations**: No `TODO`, `FIXME`, `pass # implement later`, hardcoded mock return data in production paths, or silent fallback shims that pretend a failed operation succeeded.
-- **Zero swallowed errors**: Never write empty `catch {}`, bare `except: pass`, or `catch (e) { console.log(e); return []; }` that hides broken state from callers. Fail loudly at internal bugs; translate expected external/user errors into actionable messages at the boundary.
-- **Zero speculative abstraction**: Do not create `Base*`, `Abstract*`, `*Factory`, `*Manager`, or single-implementation interfaces "for future extensibility." Prefer plain functions and concrete types until a second real implementation exists in V1.
-- **Zero type escapes**: No `any`, `as unknown as X`, `@ts-ignore`, `# type: ignore`, or `unsafe` without a one-line comment proving why the type system cannot express it.
-- **Zero AI comment litter**: Delete comments that restate the code (`// Initialize state`, `// Loop through items`) or narrate edit history (`// Added fix for...`). Comment **why** (invariants, non-obvious edge cases), never **what**.
-- **Zero mock-theater tests**: A test that mocks its own module's internal helpers and asserts `expect(mock).toHaveBeenCalled()` proves nothing. Exercise real inputs through real code paths (temp directories, in-memory SQLite, local test server, real parser fixtures). Mock only external network APIs, clocks, or paid services.
-- **Zero machine-locked paths**: Never hardcode personal user paths (`C:\Users\...`, `/Users/...`, `/home/...`) in source code, tests, scripts, or docs; resolve dynamically from repo root, CLI args, or OS environment variables (`%USERPROFILE%`, `LOCALAPPDATA`, `HOME`).
+所有项目必须套用 **第 1 节 + 第 6 节**，再叠加匹配自身领域的 **专项条目（第 2–5 节）**。审查员遇到违反以下红线的情况，一律按 `阻断` 或 `重要` 级别打回。
 
 ---
 
-## 2. Web / Frontend / Desktop UI Profile
+## 1. 通用代码与测试红线（所有项目必检）
 
-*(If `kill-ai-slop` or `distinctive-ai-design` is installed on the host, run its scanner/checks alongside this list.)*
-
-- **Kill the default AI visual template**:
-  - No default indigo->purple->violet SaaS gradients or gradient-clipped hero headlines.
-  - No walls of identical glowing glassmorphic cards, pastel icon badges over every paragraph, `01 / 02 / 03` decorative kickers, or emoji-prefixed headings.
-  - No invented marketing stat rows (`99.9% Faster`, `10k+ Users`) or AI copywriting clichés (`"Not just X — it's Y"`, `"Supercharge your workflow"`).
-- **Intentional hierarchy**: Pick **one** clear accent color, neutral surfaces, and readable typographic scale; build hierarchy through spacing, alignment, and contrast rather than rainbow pills.
-- **Complete interaction states**: Every data view and form must handle **empty state, loading state, error state, disabled/submitting state (no double-submit bugs), and narrow/mobile viewport** cleanly.
-- **No dead controls**: Every visible button, link, search box, filter, or menu item must actually work in V1 — if a feature was cut in `spec.md` §2, remove its button from the UI completely.
-- **Visual verification**: Start the real app and inspect it in a browser / screenshot tool (check console errors = 0 and network 4xx/5xx = 0 on normal flows).
+- **零空心实现**：严禁留 `TODO`、`FIXME`、`pass` 占位注释、生产路径里的硬编码假数据，或失败后悄悄返回假成功的兜底胶水。
+- **零吞报错**：严禁写空 `catch {}`、裸 `except: pass`，或只打印日志就返回空列表掩盖故障的写法。内部程序缺陷要干脆暴露；预期内的外部或用户输入错误要在边界翻译成明确可操作的中文/人话提示。
+- **零臆想抽象**：严禁为了“以后也许扩展”提前造 `Base*`、`Abstract*`、`*Factory`、`*Manager` 或只有一个实现的接口层。在第一版出现第二个真实实现之前，优先用直白函数与具体类型。
+- **零类型逃生舱**：严禁无故使用 `any`、`as unknown as X`、`@ts-ignore`、`# type: ignore` 或 `unsafe`；确属类型系统表达不了的，必须附一行注释讲清原因。
+- **零废话注释**：删掉复述代码的注释（如“初始化状态”“遍历数组”）和流水账修改记录。注释只写**为什么这么做**（不变量、隐蔽坑点），不写**代码字面在干啥**。
+- **零假模拟测试**：把被测模块自己的内部函数替换掉，再断言“某模拟函数被调用过一次”，这种测试什么也证明不了。必须用真实输入跑真实代码路径（临时目录、内存数据库、本地测试服务、真实样例）；只允许模拟外部网络接口、系统时钟或付费第三方服务。
+- **零写死本机路径**：源码、测试、脚本与文档中严禁出现个人电脑绝对路径（如 `C:\Users\...`、`/Users/...`、`/home/...`）；一律通过仓库根目录、命令行参数或系统环境变量动态解析。
 
 ---
 
-## 3. CLI / Developer Tool / SDK Profile
+## 2. 网页、前端与桌面界面专项
 
-- **Ergonomic CLI contract**:
-  - `--help` / `-h` prints concise usage + real examples and exits `0`.
-  - `--version` / `-V` prints version and exits `0` (for standalone CLIs).
-  - Invalid flags or bad input print a clear human remedy to `stderr` and exit **non-zero** (never exit `0` on failure, never dump raw stack traces for bad user arguments).
-  - Keep `stdout` clean for primary output/JSON so Unix pipes (`|`) work; send progress/warnings to `stderr`.
-- **Cross-platform filesystem & encoding safety**:
-  - Always use `path` / `pathlib` APIs — never string-concatenate `/` or `\`.
-  - Pass explicit `encoding="utf-8"` on all text file reads/writes, and guard console output (`stdout`/`stderr`) so printing non-ASCII/Unicode paths never crashes under legacy code pages (e.g., Windows `gbk` / `-X utf8=0`).
-  - Test paths containing **spaces and non-ASCII (e.g., Chinese) characters** on Windows/POSIX.
-  - Handle Ctrl+C / `SIGINT` cleanly without leaving corrupt partial output files (write temp + atomic rename when mutating important files).
+*（若宿主安装了界面审美或反模板扫描技能，可与本清单联动检查。）*
 
----
-
-## 4. Backend / Service / Systems Profile
-
-- **Validate at trust boundaries**: Parse and validate external payloads (HTTP body, query params, env vars, webhook payloads, disk configs) immediately at entry points with clear schema errors (`400`/`422`), keeping internal functions strongly typed.
-- **Explicit timeouts & cleanup**: Every outbound network, subprocess, or DB call must have a finite timeout; close file handles, sockets, and DB connections deterministically on shutdown/error.
-- **Safe failure & idempotency**: Retrying a failed request or restarting after crash must not silently corrupt state or leak secrets/SQL/internal paths in HTTP `500` responses.
+- **干掉 AI 默认塑料模板味**：
+  - 禁用千篇一律的蓝紫渐变背景、渐变镂空大标题。
+  - 禁用满屏发光毛玻璃卡片、每段文字上贴浅色图标圆徽章、`01 / 02 / 03` 装饰编号、以及满屏表情符号标题。
+  - 禁用编造的营销数字墙（如“提速 99.9%”“10 万+ 用户”）与 AI 腔营销文案。
+- **克制清晰的视觉层级**：锁定**一种**清晰的主强调色、干净中性底色与易读字号阶梯；靠留白、对齐与对比度拉开层次，而不是靠五颜六色的标签胶囊。
+- **补全交互状态**：每个数据视图与表单都必须妥善处理**空态、加载态、报错态、提交禁用态（防连点重复提交）以及窄屏/移动端布局**。
+- **零死控件**：界面上每个看得见的按钮、链接、搜索框、筛选器或菜单项在第一版都必须真实可用；第一版砍掉的功能直接把按钮删干净。
+- **真实视觉核验**：真实启动应用并在浏览器或截图工具中实看，确认正常流程下控制台零报错、网络请求无异常失败。
 
 ---
 
-## 5. AI / ML / Research / Experiment Profile
+## 3. 命令行、开发工具与软件库专项
 
-- **Deterministic & reproducible**: Fix and log random seeds; pin dependency versions (`pyproject.toml` / lockfile); separate configuration from logic.
-- **No notebook/metric slop**: Core logic belongs in importable, tested `.py`/source modules — never trapped only inside out-of-order `.ipynb` cells. Include a tiny synthetic/fixture smoke test (`<15s`) proving training/inference/evaluation actually runs end-to-end without NaN or shape crashes. Never fabricate benchmark numbers or baseline comparisons.
+- **顺手的命令行契约**：
+  - `--help` / `-h` 输出简明用法与真实示例，退出码 `0`。
+  - `--version` / `-V` 输出版本号，退出码 `0`（独立命令行工具适用）。
+  - 非法参数或坏输入向 `stderr` 输出清晰的人话修正建议，并返回**非零退出码**（绝不能出错还返回 `0`，也不要把原始堆栈甩给用户）。
+  - 保持 `stdout` 干净只吐主结果或结构化数据，方便管道（`|`）串联；进度和警告发往 `stderr`。
+- **跨平台路径与编码安全**：
+  - 一律使用 `path` / `pathlib` 拼接路径，严禁手工拼 `/` 或 `\`。
+  - 所有文本读写显式指定 `encoding="utf-8"`，并保护标准输出/错误输出，确保在 Windows 旧代码页（如 `gbk` / `-X utf8=0`）下打印中文路径也不崩溃。
+  - 在 Windows 与类 Unix 环境下都要测试**带空格和中文字符的路径**。
+  - 妥善处理 `Ctrl+C` 中断，修改关键文件采用写临时文件再原子替换，避免留下写了一半的损坏文件。
 
 ---
 
-## 6. GitHub Repository & `README.md` Craft (All Projects)
+## 4. 后端服务与系统工程专项
 
-- **Spotless Git history & tree**:
-  - Atomic, human-style commits (`feat: ...`, `fix: ...`, `test: ...`) written as slices complete — never a single `init` commit dumping 50+ files.
-  - Zero tracked `.env`, credentials, `.DS_Store`, `Thumbs.db`, `node_modules/`, `dist/`, `__pycache__/`, coverage dumps, or debug scratch files.
-  - Zero AI workflow fingerprints: `.pipeline/` stays in `.git/info/exclude` (never committed, never mentioned in `.gitignore`).
-- **Engineer-grade `README.md` (No AI prose slop)**:
-  - **Ban**: Emoji confetti (`🚀✨🔥💡`), hype adjectives (`revolutionary`, `blazingly`, `seamless`), defensive disclaimers, fake badges, and hallucinated CLI flags/env vars that do not exist in code.
-  - **Include**:
-    1. Clear title + 2–3 direct sentences on **what problem it solves and how**.
-    2. Prerequisites (exact runtime/OS requirements).
-    3. Verified Quickstart (clone -> install -> run in 3–5 copy-pasteable commands).
-    4. Concrete usage examples showing real input and real output.
-    5. Brief project layout (3–8 key directories/files) + how to run tests.
-    6. Honest limitations / scope boundaries where relevant.
-  - **Mandatory execution check**: Every command in `README.md` must be run verbatim in a shell before shipping.
+- **信任边界即刻校验**：所有外部载荷（请求体、查询参数、环境变量、回调载荷、磁盘配置）都在入口处立即按严格模式校验，不合法时返回明确错误（`400`/`422`），保持内部函数强类型。
+- **显式超时与确定性清理**：每次外部网络请求、子进程调用或数据库操作都必须设有限超时；退出或出错时确保关闭文件句柄、套接字与数据库连接。
+- **安全失败与幂等性**：失败重试或崩溃重启后不能静默写坏状态，对外 `500` 报错严禁泄露密钥、SQL 语句或服务器内部路径。
+
+---
+
+## 5. 人工智能、机器学习与科研实验专项
+
+- **确定性与可复现**：固定并记录随机种子；锁定依赖版本；配置与算法逻辑分离。
+- **拒绝深陷笔记本泥潭**：核心算法必须放在可导入、可测试的源码模块里，不能只散落在乱序执行的交互笔记本单元格中。附带一个 15 秒内跑完的极小合成数据冒烟测试，证明训练/推理/评估链路不报 `NaN` 或维度错误；严禁编造跑分或基线对比。
+
+---
+
+## 6. GitHub 仓库与 `README.md` 门面规范（所有项目必检）
+
+- **干净的提交史与工作树**：
+  - 按切片完成节奏写原子化、说人话的提交信息（`feat: ...`、`fix: ...`、`test: ...`），绝不一个大提交一次性倒几十个文件。
+  - 零追踪 `.env`、密钥凭证、`.DS_Store`、`Thumbs.db`、`node_modules/`、`dist/`、`__pycache__/`、覆盖率垃圾或临时调试文件。
+  - 零流程指纹：`.pipeline/` 只放在 `.git/info/exclude`，绝不提交，也绝不写进 `.gitignore`。
+- **工程师水准的 `README.md`（去油腻、讲真话）**：
+  - **禁用**：满屏表情符号、浮夸形容词（“革命性”“极致丝滑”）、防御性免责废话、假徽章，以及代码里根本不存在的命令行参数或环境变量。
+  - **必备**：
+    1. 清晰标题 + 2–3 句直白说明**解决什么问题、怎么解决**。
+    2. 运行前提（精确的系统与运行时版本要求）。
+    3. 实跑过的快速上手步骤（3–5 条可直接复制的克隆、安装、运行命令）。
+    4. 真实输入与真实输出的使用示例。
+    5. 简明目录结构（3–8 个核心文件/目录）及测试运行命令。
+    6. 诚实的适用边界与当前限制。
+  - **强制实跑核验**：发版前必须把 `README.md` 里的每一条命令原样在终端里跑通一遍。

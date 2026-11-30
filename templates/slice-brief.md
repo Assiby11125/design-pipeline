@@ -1,32 +1,32 @@
-# Slice Builder Brief: <Slice ID — Name>
+# 垂直切片开发单：<切片编号 — 能力名称>
 
-Workspace / Branch: `<working branch, or .pipeline/worktrees/slice-<n>>`
-Spec reference: `.pipeline/<slug>/spec.md`
+工作区 / 分支：`<当前工作分支，或 .pipeline/worktrees/slice-<n>>`
+对应技术方案：`.pipeline/<slug>/spec.md`
 
-## Files Owned
-- `<explicit file/folder list>`
-Do not edit files outside this boundary. If a shared contract in Milestone 0 is wrong or incomplete, stop and report the exact gap to the main session instead of hacking around it.
+## 负责文件边界
+- `<明确允许改动的文件或目录列表>`
+严禁修改此边界之外的文件。如果发现里程碑 M0 已提交的共享契约有误或不完整，请立刻停下并向主会话汇报具体缺口，绝不要绕路打丑陋补丁。
 
-## Committed Contracts (Already on HEAD)
-Import and use these directly — do not duplicate or stub them:
+## 已提交的共享契约（已在当前 HEAD 上）
+请直接引入并复用以下契约，不要重复定义或写假桩：
 
 ```text
-<shared types, interfaces, error codes, config paths committed in Stage 2>
+<阶段二已提交的共享类型、接口、错误码或配置路径>
 ```
 
-## Scope to Build
-1. <Concrete behavior step 1>
-2. <Concrete behavior step 2>
-3. <Error handling rows from spec.md §5 covered by this slice>
+## 本切片实现范围
+1. <具体要实现的行为步骤 1>
+2. <具体要实现的行为步骤 2>
+3. <本切片负责覆盖的 spec.md 第 5 节报错路径>
 
-## Anti-Slop Guardrails (Non-Negotiable)
-- **No placeholders**: Zero `TODO`, `FIXME`, hardcoded dummy return values, or silent fallback shims.
-- **No swallowed errors**: Never catch an error just to log-and-ignore or return fake empty data.
-- **No unapproved packages**: Use only dependencies listed in `spec.md` §3.
-- **No mock-theater tests**: Test real inputs -> real outputs and at least one failure path. Mock only external network/paid third-party boundaries, never your own internal logic.
-- **Zero warnings**: Build, strict typecheck, and linter must exit `0` with zero warnings before you finish.
+## 防屎山硬护栏（不可妥协）
+- **零占位糊弄**：严禁出现 `TODO`、`FIXME`、硬编码假返回值或掩盖失败的静默降级。
+- **零吞报错**：绝不能捕获异常后只打日志或返回空列表假装成功。
+- **零擅自加包**：只允许使用 `spec.md` 第 3 节已批准的依赖。
+- **零假模拟测试**：必须用真实输入跑通真实输出，并至少覆盖一条失败路径；仅允许模拟外部网络或付费第三方接口，严禁把自身内部逻辑替换成假桩。
+- **零警告过关**：完工前，构建、严格类型检查与代码规范检查必须全部以退出码 `0` 且零警告通过。
 
-## Report Back
-1. Commit SHA (if working in a slice branch) and exact files changed.
-2. Verification commands executed, their exit codes, and key output lines.
-3. Any edge case or contract friction discovered.
+## 完工汇报要求
+1. 提交记录哈希（若在独立切片分支工作）与实际改动文件清单。
+2. 实际跑过的核验命令、退出码及关键输出片段。
+3. 实现过程中发现的任何边界情况或契约摩擦。

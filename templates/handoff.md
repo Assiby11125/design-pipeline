@@ -1,25 +1,25 @@
-# Session Handoff: <slug>
+# 跨会话续写交接单：<项目代号>
 
-Spec: `.pipeline/<slug>/spec.md`
-Current stage: `<Stage 2 | Stage 3 | Stage 4 | Stage 5>`
-Branch & HEAD commit: `<branch> @ <sha>`
-Date: `<YYYY-MM-DD>`
+技术方案：`.pipeline/<slug>/spec.md`
+当前所处阶段：`<阶段二 | 阶段三 | 阶段四 | 阶段五>`
+当前分支与提交：`<分支名> @ <提交哈希>`
+交接日期：`<YYYY-MM-DD>`
 
-## Completed So Far
-| Milestone / Slice | Commit SHA | Verification Command Run | Status |
-|---|---|---|---|
+## 已完成进度
+| 里程碑 / 切片 | 提交哈希 | 已实跑的核验命令 | 状态 |
+| --- | --- | --- | --- |
 
-## Verified Commands in This Repo
-- Build: `<cmd>`
-- Typecheck / Lint: `<cmd>`
-- Test: `<cmd>`
+## 本仓已核实可用命令
+- 构建：`<命令>`
+- 类型检查 / 代码规范：`<命令>`
+- 测试：`<命令>`
 
-## Immediate Next Action
-1. <Exact next stage/slice and what needs to happen first>
+## 下一会话第一步动作
+1. <写明紧接着要执行的阶段或切片，以及第一件要做的事>
 
-## Non-Obvious Gotchas Discovered
-- <Library quirks, OS/sandbox notes, or design adjustments already logged in spec.md — do not repeat spec.md contents>
+## 已踩过的非显而易见坑点
+- <第三方库怪癖、系统环境或沙箱注意点、已在 spec.md 记过的设计调整——不要整段照抄 spec.md>
 
 ---
-**Resume prompt for new session:**
-`Read skill design-pipeline, then read .pipeline/<slug>/spec.md and .pipeline/<slug>/handoff.md, and continue from <Current stage>.`
+**新会话续写提示词：**
+`请先阅读技能 design-pipeline，再读取 .pipeline/<slug>/spec.md 和 .pipeline/<slug>/handoff.md，从 <当前阶段> 继续推进。`

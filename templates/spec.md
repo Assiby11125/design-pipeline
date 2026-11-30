@@ -1,75 +1,75 @@
-# Spec: <slug>
+# 技术方案：<项目代号>
 
-Mode: Greenfield | Brownfield
-Tier: Lite | Full
-Domain: Web/UI | CLI/SDK | Backend/Systems | AI/Research
-Status: draft | grilled | ready | shipped
+仓库模式：新建项目 | 存量项目
+流程档位：轻量档 | 完整档
+所属领域：网页与桌面界面 | 命令行与工具库 | 后端与系统服务 | 人工智能与科研实验
+当前状态：草稿 | 已对齐 | 待实施 | 已交付
 
-## 1. Problem & Value
-- **Target user & concrete pain**: One plain sentence on who uses this and what annoying problem disappears.
-- **Why this should exist** *(Greenfield required; N/A for Brownfield)*: Mature alternatives checked, and our specific angle (simpler, local-first, focused workflow, or deliberate learning build).
+## 1. 问题与价值
+- **目标用户与真实痛点**：用一句大白话讲清谁在用、帮他省掉什么麻烦。
+- **为什么值得做** *（新建项目必填；存量项目填“不适用”）*：调研过哪些成熟现成工具，以及我们的差异化切入点（更轻、本地优先、贴合特定流程，或刻意练手）。
 
-## 2. Explicit Non-Goals (V1 Cut List)
-- Features deliberately excluded from V1 so scope stays sharp and shippable.
+## 2. 第一版明确不做清单（范围红线）
+- 列出刻意砍出第一版的功能，防止中途越做越胖。
 
-## 3. Recon & Constraints
-- **Existing patterns to reuse** *(Brownfield)* / **Chosen stack** *(Greenfield)*:
-- **Verified environment facts**: Tool versions/paths with the exact verifying command used (`where`/`which`/`--version`).
-- **Runtime & OS targets**: (e.g., Windows + macOS/Linux, Node >=22, Python >=3.12, modern browsers)
-- **External dependency budget**: Standard library first. List every new third-party package and the concrete gap it solves:
-  | Package | Why stdlib / existing deps are insufficient |
-  |---|---|
+## 3. 摸底结论与环境约束
+- **可复用现有惯例** *（存量项目）* / **选定技术栈** *（新建项目）*：
+- **已验证环境事实**：记录实际工具路径与版本，每条都须附上跑过的核验命令（如 `where.exe` / `which` / `--version`）。
+- **目标运行环境**：（例如 Windows + macOS/Linux、Node >=22、Python >=3.12、现代浏览器等）
+- **外部依赖预算**：优先标准库。每引入一个第三方包，必须写清标准库或现有依赖缺了什么：
+  | 依赖包 | 为什么标准库或现有依赖不够用 |
+  | --- | --- |
 
-## 4. Architecture & Module Map
-Plain-language data/execution flow (5–10 lines or simple Mermaid diagram) plus directory ownership:
-- `path/to/module` — single clear responsibility.
+## 4. 整体架构与模块分工
+用 5–10 行大白话或简明流程图说明数据/执行流向，并明确目录归属：
+- `path/to/module` — 单一清晰的职责说明。
 
-## 5. Core Contracts & Error Paths
-Exact public entry points (functions, CLI flags, HTTP routes, or UI actions):
+## 5. 核心对外契约与报错路径
+写清对外入口（公开函数、命令行参数、接口路由或界面核心动作）：
 
 ```text
-signature / command / route
-Entry point: yes | no
-Input invariants: ...
-Output: ...
+函数签名 / 命令行指令 / 接口路径
+是否对外入口：是 | 否
+输入前置条件：...
+输出结果：...
 ```
 
-| Failure trigger | What the user sees (plain human message) | Exit code / state recovery |
-|---|---|---|
+| 失败触发条件 | 用户看到的白话提示 | 退出码 / 状态恢复方式 |
+| --- | --- | --- |
 
-## 6. Conditional Mechanics
-*(Keep what applies; mark unused items `N/A — <1-line reason>`. Never invent complexity just to fill a heading.)*
-- **Data & Storage**: `N/A — ...`
-- **State & Concurrency**: `N/A — ...`
-- **UI / Visual Direction**: `N/A — ...` *(If UI: layout focus, single accent palette, typography, empty/loading/error states)*
-- **Experiment Reproducibility**: `N/A — ...` *(If AI/Research: random seed, config path, fixture data, baseline check)*
+## 6. 按需机制
+*（只保留真正用得上的项；用不到的写 `不适用 — <一句话原因>`，严禁为填满标题硬造复杂度。）*
+- **数据与存储**：`不适用 — ...`
+- **状态与并发**：`不适用 — ...`
+- **界面与视觉方向**：`不适用 — ...` *（若涉及界面：页面重心、单一主强调色、字号层级、空态/加载/报错态）*
+- **实验可复现性**：`不适用 — ...` *（若涉及科研实验：随机种子、配置文件路径、固定夹具数据、基线核对）*
 
-## 7. Verification & Acceptance
-- **Static gates**:
-  - Build: `<command>`
-  - Typecheck: `<command>`
-  - Lint: `<command>`
-  - Test suite: `<command>`
-- **Walking Skeleton (Milestone 0)**: `<thinnest real input -> output path + test command>`
-- **Observable Acceptance Criteria**:
-  - [ ] `A1`: <observable behavior> — verified by `<exact command or real browser check>`
-  - [ ] `A2`: <observable behavior> — verified by `<exact command or real browser check>`
+## 7. 门禁命令与验收标准
+- **静态与测试门禁**：
+  - 构建：`<命令>`
+  - 类型检查：`<命令>`
+  - 代码规范：`<命令>`
+  - 自动化测试：`<命令>`
+- **探路骨架（里程碑 M0）**：`<最薄真实输入 -> 输出链路 + 实跑测试命令>`
+- **可观察验收标准**：
+  - [ ] `A1`：<用户可感知的真实行为> — 核验方式：`<精确命令或真实界面实测>`
+  - [ ] `A2`：<用户可感知的真实行为> — 核验方式：`<精确命令或真实界面实测>`
 
-## 8. Vertical Slices
-Ordered user-observable increments built on top of Milestone 0:
-| # | Capability delivered | Files owned | Verification command | Parallel-safe? |
-|---|---|---|---|---|
-| M0 | Walking skeleton + strict toolchain | ... | ... | no (foundation) |
-| S1 | ... | ... | ... | yes / no |
+## 8. 垂直切片计划
+基于 M0 骨架按顺序交付的可感知增量：
+| 编号 | 本片交付的能力 | 负责文件 | 验收命令 | 可并行？ |
+| --- | --- | --- | --- | --- |
+| M0 | 探路骨架 + 严格工具链 | ... | ... | 否（地基） |
+| S1 | ... | ... | ... | 是 / 否 |
 
-## Open questions
-*(Grill queue. Empty before `Status: ready`.)*
-- Q1: ...
+## 待决问题
+*（对齐队列；状态转为“待实施”前必须清空。）*
+- Q1：...
 
-## Decision log
-| Question / Trade-off | Chosen option | Plain-language reason & trade-off |
-|---|---|---|
+## 决策记录
+| 关键问题与取舍 | 选定方案 | 大白话理由与利弊账（代决项标注“已授权代决”） |
+| --- | --- | --- |
 
-## Review log
-| Round | Reviewer | Severity | Finding | Verdict | Action or Refutation |
-|---|---|---|---|---|---|
+## 审查记录
+| 轮次 | 审查员 | 严重级别 | 发现的问题 | 处置结论 | 改动说明或驳回实证 |
+| --- | --- | --- | --- | --- | --- |
