@@ -409,7 +409,7 @@ class BridgeTests(unittest.TestCase):
         }]})
         expected_html = (SERVER.parent / "ui" / "routing_panel.html").read_bytes().decode("utf-8")
         self.assertIn('lang="zh-CN"', expected_html)
-        self.assertIn("<title>模型调度面板</title>", expected_html)
+        self.assertIn("<title>三省台</title>", expected_html)
         self.assertEqual(read["result"], {"contents": [{**shared, "text": expected_html}]})
         for reply in (bad_cursor, unknown_uri, empty_uri, missing_uri, wrong_uri_type):
             self.assertEqual(reply["error"]["code"], -32602)
