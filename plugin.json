@@ -1,12 +1,12 @@
 {
   "name": "design-pipeline",
-  "displayName": "走流程与动态模型调度（Design Pipeline）",
-  "version": "2.0.0",
+  "displayName": "三省台",
+  "version": "2.0.1",
   "logo": "assets/logo.svg",
-  "description": "集五步工程研发流水线技能（走流程）与 Antigravity 内置可视化「模型调度面板」于一体的开源插件：支持规划、写代码、冷启动审验三环节自由切换留在 AGY 或交给本地 Codex 任意模型，严格零探针。",
+  "description": "取意唐代三省制衡（中书定方案、尚书落代码、门下冷审封驳）：将五步工程研发流水线（走流程）与 Antigravity 内置可视化「三省台」模型调度面板合二为一，支持三环节自由切换 AGY 或本地 Codex 任意模型，严格零探针。",
   "suggestedPrompts": [
-    "打开模型调度面板，切换各环节的执行方或模型",
+    "打开三省台，切换各环节的执行方或模型",
     "我想做一个本地命令行工具，走流程立项并推进",
-    "检查本机 Codex 桥接服务与当前模型路由状态"
+    "检查本机 Codex 桥接服务与三省台路由状态"
   ]
 }

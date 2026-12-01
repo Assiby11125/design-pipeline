@@ -26,7 +26,7 @@ STAGE_DEFAULTS = {
     "review": ("codex", "ag/gpt-6.2-astra", 600),
 }
 PANEL_URI = "ui://codex-dispatch/routing-panel.html"
-PANEL_TITLE = "模型调度面板"
+PANEL_TITLE = "三省台"
 PANEL_MEDIA = {
     "uri": PANEL_URI,
     "mimeType": "text/html;profile=mcp-app",

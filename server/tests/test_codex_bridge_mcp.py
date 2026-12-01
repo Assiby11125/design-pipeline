@@ -405,7 +405,7 @@ class BridgeTests(unittest.TestCase):
         )
         shared = {"uri": PANEL_URI, "mimeType": PANEL_MIME, "_meta": {"ui": {"prefersBorder": False}}}
         self.assertEqual(listed["result"], {"resources": [{
-            **shared, "name": "模型调度面板", "description": "自由切换规划、写代码与冷启动审验的执行方与模型。",
+            **shared, "name": "三省台", "description": "自由切换规划、写代码与冷启动审验的执行方与模型。",
         }]})
         expected_html = (SERVER.parent / "ui" / "routing_panel.html").read_bytes().decode("utf-8")
         self.assertIn('lang="zh-CN"', expected_html)
@@ -449,12 +449,12 @@ class BridgeTests(unittest.TestCase):
         )
         tools = {tool["name"]: tool for tool in listed["result"]["tools"]}
         panel = tools["codex_open_routing_panel"]
-        self.assertEqual(panel["title"], "模型调度面板")
+        self.assertEqual(panel["title"], "三省台")
         self.assertEqual(panel["inputSchema"], {"type": "object", "properties": {}, "additionalProperties": False})
         self.assertEqual(panel["_meta"], {
             "ui": {"resourceUri": PANEL_URI},
             "com.google.antigravity/ui": {"entrypoints": [
-                {"type": "aux_pane", "title": "模型调度面板"}, {"type": "global", "title": "模型调度面板"},
+                {"type": "aux_pane", "title": "三省台"}, {"type": "global", "title": "三省台"},
             ]},
         })
         self.assertNotIn("ui", tools["codex_get_routing"].get("_meta", {}))
