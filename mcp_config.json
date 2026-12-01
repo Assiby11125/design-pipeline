@@ -1,0 +1,16 @@
+{
+  "mcpServers": {
+    "bridge": {
+      "command": "python",
+      "args": [
+        "-u",
+        "${PLUGIN_ROOT}/server/codex_bridge_mcp.py",
+        "--data-dir=${PLUGIN_DATA}"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONDONTWRITEBYTECODE": "1"
+      }
+    }
+  }
+}

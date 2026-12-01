@@ -1,0 +1,12 @@
+{
+  "name": "design-pipeline",
+  "displayName": "走流程与动态模型调度（Design Pipeline）",
+  "version": "2.0.0",
+  "logo": "assets/logo.svg",
+  "description": "集五步工程研发流水线技能（走流程）与 Antigravity 内置可视化「模型调度面板」于一体的开源插件：支持规划、写代码、冷启动审验三环节自由切换留在 AGY 或交给本地 Codex 任意模型，严格零探针。",
+  "suggestedPrompts": [
+    "打开模型调度面板，切换各环节的执行方或模型",
+    "我想做一个本地命令行工具，走流程立项并推进",
+    "检查本机 Codex 桥接服务与当前模型路由状态"
+  ]
+}
