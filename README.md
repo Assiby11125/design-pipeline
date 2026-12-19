@@ -4,6 +4,7 @@
 
 1. **走流程技能（`skills/design-pipeline/`）**：把模糊想法转化为结构清晰、经过破坏性实测、可直接发布到 GitHub 的工程软件，杜绝瀑布流八股文档与 AI 糊弄式代码。
 2. **内置「三省台」调度面板（`server/` + `mcp_config.json`）**：在 Antigravity 右侧边栏与左侧栏原生提供可视化面板，按 **规划与方案（中书）**、**写代码（尚书）**、**冷启动审验（门下）** 三个环节自由选择「留在 AGY（Gemini）」或「交给本机 Codex 任意模型」，配置即时落盘且严格零中转站探针。
+3. **电脑桌面操控技能（`skills/desktop-control/` + `desk` MCP）**：接入开源 Skydive 桌面操控引擎 [DeskDive](https://github.com/lymvista/DeskDive)（轻量 Rust 单文件，无需额外大模型 API Key），让智能体能够看屏、点击、输入或在屏幕上画框指路，专门用来操作没有 AI 接口的专业课软件与本地图形界面软件。
 
 ## 五步研发闭环
 
@@ -26,11 +27,13 @@ design-pipeline/
 ├── rules/
 │   └── AGENTS.md                       # 全中文交互与动态三环节调度规则
 ├── skills/
-│   └── design-pipeline/                # 可独立拆出的纯中文五步「走流程」技能
-│       ├── SKILL.md                    # 五步主流程、双面角色定位与七条硬铁律
-│       ├── templates/                  # spec / review-brief / slice-brief / handoff / debrief
-│       └── references/
-│           └── anti-slop-matrix.md     # 通用代码/测试 + 多领域防屎山核查表
+│   ├── design-pipeline/                # 可独立拆出的纯中文五步「走流程」技能
+│   │   ├── SKILL.md                    # 五步主流程、双面角色定位与七条硬铁律
+│   │   ├── templates/                  # spec / review-brief / slice-brief / handoff / debrief
+│   │   └── references/
+│   │       └── anti-slop-matrix.md     # 通用代码/测试 + 多领域防屎山核查表
+│   └── desktop-control/                # 电脑桌面操控技能（DeskDive / 开源 Skydive 引擎）
+│       └── SKILL.md                    # 截屏、键鼠点击、画框教学与物理安全护栏规范
 └── server/
     ├── codex_bridge_mcp.py             # 纯 Python 标准库动态路由 MCP 服务端（零 HTTP 探针）
     ├── ui/
@@ -41,7 +44,7 @@ design-pipeline/
 
 ## 运行前提
 
-- **完整插件模式（Antigravity）**：Python `>= 3.10`（仅用标准库，零第三方依赖）；如需将部分环节交给 Codex，本机需已安装 Codex CLI。
+- **完整插件模式（Antigravity）**：Python `>= 3.10`（仅用标准库，零第三方依赖）；如需将部分环节交给 Codex，本机需已安装 Codex CLI；如需启用电脑桌面操控，本机需安装 [DeskDive](https://github.com/lymvista/DeskDive) 并加入 `PATH`（详见 `skills/desktop-control/SKILL.md`）。
 - **纯技能模式（Codex / OMP / Claude Code 等）**：无运行时依赖，仅需复制 `skills/design-pipeline/` 目录。
 
 ## 安装方式

@@ -11,6 +11,12 @@
         "PYTHONIOENCODING": "utf-8",
         "PYTHONDONTWRITEBYTECODE": "1"
       }
+    },
+    "desk": {
+      "command": "deskdive",
+      "args": [
+        "mcp"
+      ]
     }
   }
 }
