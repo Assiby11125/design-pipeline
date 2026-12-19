@@ -58,7 +58,7 @@ if ($WindowTitle) {
   $wins = $root.FindAll([System.Windows.Automation.TreeScope]::Children, [System.Windows.Automation.Condition]::TrueCondition)
   foreach ($w in $wins) {
     try {
-      if ($w.Current.Name -and ($w.Current.Name -like "*$WindowTitle*" -or $w.Current.ClassName -like "*$WindowTitle*")) {
+      if (($w.Current.Name -and $w.Current.Name -like "*$WindowTitle*") -or ($w.Current.ClassName -and $w.Current.ClassName -like "*$WindowTitle*")) {
         $target = $w
         break
       }
