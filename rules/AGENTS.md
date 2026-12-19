@@ -22,5 +22,6 @@
 ## 4. 电脑桌面操控（DeskDive / 开源 Skydive 引擎）
 - 当用户需要操作无 AI 接口的本地桌面软件（如专业课软件、仿真客户端）时，调用 `desk` MCP 工具并遵循 `skills/desktop-control/SKILL.md`：先截屏看清界面再操作，高危操作必须人工确认，用户一动鼠键立刻停手。
 
-## 5. Gemini 桌面版懒人接力
+## 5. Gemini 桌面版懒人接力与走流程自动分工
+- 启动「走流程」时自动按四权分立分工：检测到目录有大资料且无 `交接.md` 时，先生成带文件名的现成话术分流给 Gemini 桌面版提炼到 `交接.md`，避免主会话硬读大文件浪费额度；交付后若需长报告同样自动落盘 `交接.md` 交回 Gemini 桌面版。
 - 当用户说「接手 Gemini」或「交回 Gemini」时，遵循 `skills/gemini-relay/SKILL.md`，通过项目根目录的 `交接.md` 与 Gemini 桌面版接力省额度，并顺手把 `交接.md` 加入 `.git/info/exclude` 防止误提交。
