@@ -5,6 +5,7 @@
 1. **走流程技能（`skills/design-pipeline/`）**：把模糊想法转化为结构清晰、经过破坏性实测、可直接发布到 GitHub 的工程软件，杜绝瀑布流八股文档与 AI 糊弄式代码。
 2. **内置「三省台」调度面板（`server/` + `mcp_config.json`）**：在 Antigravity 右侧边栏与左侧栏原生提供可视化面板，按 **规划与方案（中书）**、**写代码（尚书）**、**冷启动审验（门下）** 三个环节自由选择「留在 AGY（Gemini）」或「交给本机 Codex 任意模型」，配置即时落盘且严格零中转站探针。
 3. **电脑桌面操控技能（`skills/desktop-control/` + `desk` MCP）**：接入开源 Skydive 桌面操控引擎 [DeskDive](https://github.com/lymvista/DeskDive)（轻量 Rust 单文件，无需额外大模型 API Key），让智能体能够看屏、点击、输入或在屏幕上画框指路，专门用来操作没有 AI 接口的专业课软件与本地图形界面软件。
+4. **Gemini 桌面版懒人接力（`skills/gemini-relay/`）**：配合 Gemini 桌面端的「任务模式 + 关联本地文件夹」，通过项目根目录的 `交接.md` 一键交接，把读几十页大资料与写长报告交给 Gemini 桌面版省 Token，把写代码、跑测试、点软件交给三省台。
 
 ## 五步研发闭环
 
@@ -32,8 +33,10 @@ design-pipeline/
 │   │   ├── templates/                  # spec / review-brief / slice-brief / handoff / debrief
 │   │   └── references/
 │   │       └── anti-slop-matrix.md     # 通用代码/测试 + 多领域防屎山核查表
-│   └── desktop-control/                # 电脑桌面操控技能（DeskDive / 开源 Skydive 引擎）
-│       └── SKILL.md                    # 截屏、键鼠点击、画框教学与物理安全护栏规范
+│   ├── desktop-control/                # 电脑桌面操控技能（DeskDive / 开源 Skydive 引擎）
+│   │   └── SKILL.md                    # 截屏、键鼠点击、画框教学与物理安全护栏规范
+│   └── gemini-relay/                   # Gemini 桌面版懒人接力技能（共享「交接.md」）
+│       └── SKILL.md                    # 一句话「接手 Gemini / 交回 Gemini」省额度工作流
 └── server/
     ├── codex_bridge_mcp.py             # 纯 Python 标准库动态路由 MCP 服务端（零 HTTP 探针）
     ├── ui/
