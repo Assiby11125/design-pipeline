@@ -1,0 +1,12 @@
+{
+  "codex-routing-live-sync": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python ./hooks/sync_routing_hook.py",
+        "timeout": 5
+      }
+    ]
+  }
+}
