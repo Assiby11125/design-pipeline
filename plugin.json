@@ -1,7 +1,7 @@
 {
   "name": "design-pipeline",
   "displayName": "三省台",
-  "version": "2.3.0",
+  "version": "3.0.0",
   "logo": "assets/logo.svg",
   "description": "取意唐代三省制衡（中书定方案、尚书落代码、门下冷审封驳）：将五步工程研发流水线（走流程）、内置可视化「三省台」模型调度面板、开源 Skydive 桌面操控引擎（DeskDive MCP）与 Gemini 桌面版懒人接力合而为一。",
   "suggestedPrompts": [
