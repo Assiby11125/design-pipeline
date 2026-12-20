@@ -150,7 +150,16 @@ TOOLS = [
     {
         "name": "codex_get_routing",
         "description": "静默读取当前环节配置和本地模型清单，不打开面板。",
-        "inputSchema": EMPTY_SCHEMA,
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "compact": {
+                    "type": "boolean",
+                    "description": "为 true 时仅在文本内容返回精简路由摘要以节省上下文 Token。",
+                },
+            },
+            "additionalProperties": False,
+        },
     },
     {
         "name": "codex_save_routing",
@@ -252,9 +261,12 @@ TOOL_SCHEMAS = {tool["name"]: tool["inputSchema"] for tool in TOOLS}
 ROUTING_OPTIONAL_FIELDS = TOOL_SCHEMAS["codex_save_routing"]["properties"].keys() - {"stages"}
 
 
-def tool_result(payload, is_error=False):
+def tool_result(payload, is_error=False, *, text_override=None):
+    text = text_override
+    if text is None:
+        text = json.dumps(payload, ensure_ascii=False, separators=(",", ":"))
     return {
-        "content": [{"type": "text", "text": json.dumps(payload, ensure_ascii=False, indent=2)}],
+        "content": [{"type": "text", "text": text}],
         "structuredContent": payload,
         "isError": is_error,
     }
@@ -755,6 +767,21 @@ def resolve_omp(diagnostics, custom_path=""):
     return None, None
 
 
+_ORIGINAL_RUN_COMMAND = None
+
+_LOCAL_MODELS_CACHE = {}
+_OMP_MODELS_CACHE = {}
+_OMP_VERSION_CACHE = {}
+
+
+def _file_cache_key(path):
+    try:
+        info = path.stat()
+        return str(path.resolve()), info.st_mtime_ns, info.st_size
+    except OSError:
+        return None
+
+
 def detect_omp_runtime(diagnostics, custom_path=""):
     binary, source = resolve_omp(diagnostics, custom_path)
     runtime = {
@@ -762,6 +789,11 @@ def detect_omp_runtime(diagnostics, custom_path=""):
         "version": None, "source": source,
     }
     if binary is not None:
+        use_cache = run_command is _ORIGINAL_RUN_COMMAND and __name__ == "__main__"
+        cache_key = _file_cache_key(binary) if use_cache else None
+        if cache_key is not None and cache_key in _OMP_VERSION_CACHE:
+            runtime["version"] = _OMP_VERSION_CACHE[cache_key]
+            return runtime
         try:
             returncode, stdout, _, timed_out = run_command(executable_command(binary, "--version"), 10)
         except (OSError, ValueError):
@@ -772,7 +804,10 @@ def detect_omp_runtime(diagnostics, custom_path=""):
             elif returncode != 0:
                 diagnostics.append(f"OMP 本地版本检查失败（退出码 {returncode}）。")
             else:
-                runtime["version"] = stdout.decode("utf-8", errors="replace").strip()
+                version = stdout.decode("utf-8", errors="replace").strip()
+                runtime["version"] = version
+                if cache_key is not None:
+                    _OMP_VERSION_CACHE[cache_key] = version
     return runtime
 
 
@@ -929,20 +964,30 @@ def read_local_models(codex_home, warnings):
     if codex_home is None:
         return []
     path = codex_home / "magpie-models.json"
+    cache_key = _file_cache_key(path)
+    if cache_key is not None and cache_key in _LOCAL_MODELS_CACHE:
+        models, cached_warnings = _LOCAL_MODELS_CACHE[cache_key]
+        warnings.extend(cached_warnings)
+        return list(models)
+    cached_warnings = []
     try:
         document = json.loads(path.read_text(encoding="utf-8"), parse_constant=reject_json_constant)
         entries = document.get("models") if isinstance(document, dict) else document
         if not isinstance(entries, list):
             raise ValueError("本地清单缺少模型数组。")
     except FileNotFoundError:
-        warnings.append("未找到本地模型清单 magpie-models.json。")
+        cached_warnings.append("未找到本地模型清单 magpie-models.json。")
     except (OSError, ValueError, RecursionError) as exc:
-        warnings.append(f"本地模型清单 magpie-models.json 无法读取或格式不合法：{exc}")
+        cached_warnings.append(f"本地模型清单 magpie-models.json 无法读取或格式不合法：{exc}")
     else:
-        return list(dict.fromkeys(
+        models = list(dict.fromkeys(
             value for entry in entries if isinstance(entry, dict)
             for key in ("slug", "id") if isinstance(value := entry.get(key), str) and value.strip()
         ))
+        if cache_key is not None:
+            _LOCAL_MODELS_CACHE[cache_key] = (tuple(models), ())
+        return models
+    warnings.extend(cached_warnings)
     return []
 
 
@@ -1148,7 +1193,13 @@ def read_omp_models(warnings):
         else:
             home = os.environ.get("OMP_HOME")
             path = (Path(home).expanduser() if home else Path.home() / ".omp") / "agent/models.yml"
-        return _omp_model_ids(path.read_text(encoding="utf-8-sig"))
+        cache_key = _file_cache_key(path)
+        if cache_key is not None and cache_key in _OMP_MODELS_CACHE:
+            return list(_OMP_MODELS_CACHE[cache_key])
+        models = _omp_model_ids(path.read_text(encoding="utf-8-sig"))
+        if cache_key is not None:
+            _OMP_MODELS_CACHE[cache_key] = tuple(models)
+        return models
     except FileNotFoundError:
         return []
     except (OSError, ValueError, RuntimeError):
@@ -1241,7 +1292,7 @@ def routing_tool(name, arguments, cli_data_dir):
     codex_home = get_codex_home(warnings)
     local_models = read_local_models(codex_home, warnings)
     codex_runtimes = detect_codex_runtimes(warnings, routing["codex_runtime"], routing["codex_custom_path"])
-    return tool_result({
+    payload = {
         "routing": routing,
         "implement_tier_info": resolve_implement_tier(routing),
         "local_models": local_models,
@@ -1251,7 +1302,26 @@ def routing_tool(name, arguments, cli_data_dir):
         "synced_codex_config": synced_codex_config,
         "config_path": str(path) if path is not None else None,
         "warnings": warnings,
-    })
+    }
+    if name == "codex_get_routing" and arguments.get("compact") is True:
+        compact_stages = {
+            stage: "agy" if route["executor"] == "agy" else f'{route["executor"]}:{route["model"]}'
+            for stage, route in routing["stages"].items()
+        }
+        summary = {
+            "stages": compact_stages,
+            "implement_tier": payload["implement_tier_info"]["effective"],
+            "handoff": {
+                "enabled": routing["handoff"]["enabled"],
+                "threshold_percent": routing["handoff"]["threshold_percent"],
+            },
+            "warnings": [warning for warning in warnings if "routing.json" in warning],
+        }
+        return tool_result(
+            payload,
+            text_override=json.dumps(summary, ensure_ascii=False, separators=(",", ":")),
+        )
+    return tool_result(payload)
 
 
 def read_panel():
@@ -1539,6 +1609,9 @@ def run_command(command, timeout, prompt=b""):
                 stdout = drain_timeout.output or first_timeout.output or b""
                 stderr = drain_timeout.stderr or first_timeout.stderr or b""
             return proc.poll(), stdout, stderr, True
+
+
+_ORIGINAL_RUN_COMMAND = run_command
 
 
 def codex_health(cli_data_dir=None):

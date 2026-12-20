@@ -6,7 +6,7 @@
 2. **内置「三省台」调度面板（`server/` + `mcp_config.json`）**：在 Antigravity 右侧边栏与左侧栏原生提供可视化面板，按 **规划与方案（中书）**、**写代码（尚书）**、**冷启动审验（门下）** 三个环节自由选择「留在 AGY（Gemini）」或「交给本机 Codex 任意模型」，配置即时落盘且严格零中转站探针。
 3. **电脑桌面操控技能（`skills/desktop-control/` + `desk` MCP）**：接入开源 Skydive 桌面操控引擎 [DeskDive](https://github.com/lymvista/DeskDive)（轻量 Rust 单文件，无需额外大模型 API Key），让智能体能够看屏、点击、输入或在屏幕上画框指路，专门用来操作没有 AI 接口的专业课软件与本地图形界面软件。
 4. **Gemini 桌面版懒人接力（`skills/gemini-relay/`）**：配合 Gemini 桌面端的「任务模式 + 关联本地文件夹」，通过项目根目录的 `交接.md` 一键交接，把读几十页大资料与写长报告交给 Gemini 桌面版省 Token，把写代码、跑测试、点软件交给三省台。
-5. **v3.0 零 Token 工程护盾（`server/toolkit.py`）**：纯 Python 标准库实现，提供 **代码骨架地图（`map`）**、**报错日志脱水（`condense-log`）**、**写码前 Git 隐形快照与一键回滚（`snapshot`/`rollback`）** 及 **本地隐私/卫生硬门禁（`gate`）**，在不花一分大模型额度的前提下大幅提升稳定性并节省上下文消耗。
+5. **v4.0 全栈原生 Rust 核心引擎（`rust/` -> `sansheng`）**：将 MCP 调度服务（`mcp`）、每轮调用前的路由同步钩子（`hook`）、Windows 高分屏原生 UIA 控件雷达（`radar`）与零 Token 工程护盾（`map` / `condense-log` / `snapshot` / `rollback` / `gate`）合一编译为约 3 MB 的原生二进制，支持 `codex_get_routing(compact=true)` 节省 >90% 上下文 Token，同时保留纯 Python 标准库回退端兼容无 Rust 环境。
 
 ## 五步研发闭环
 
@@ -38,12 +38,20 @@ design-pipeline/
 │   │   └── SKILL.md                    # 截屏、键鼠点击、画框教学与物理安全护栏规范
 │   └── gemini-relay/                   # Gemini 桌面版懒人接力技能（共享「交接.md」）
 │       └── SKILL.md                    # 一句话「接手 Gemini / 交回 Gemini」省额度工作流
+├── rust/                               # v4.0 原生 Rust 高性能多合一引擎（sansheng）
+│   ├── Cargo.toml                      # Release LTO 精简编译配置
+│   └── src/                            # mcp / hook / radar (Win32+UIA) / toolkit 实现
+├── scripts/
+│   ├── build_rust.ps1                  # Windows 一键编译并安装 bin/sansheng.exe
+│   └── build_rust.sh                   # macOS / Linux 一键编译并安装 bin/sansheng
 └── server/
-    ├── codex_bridge_mcp.py             # 纯 Python 标准库动态路由 MCP 服务端（零 HTTP 探针，支持 Codex / OMP 接力）
-    ├── toolkit.py                      # v3.0 零 Token 工具箱：骨架地图、日志脱水、Git 快照回滚、本地硬门禁
+    ├── codex_bridge_mcp.py             # 跨平台纯 Python 标准库 MCP 回退服务端
+    ├── toolkit.py                      # 跨平台零 Token 工具箱 Python 回退端
+    ├── uia_radar.ps1                   # Windows UIA 雷达 PowerShell 回退脚本
     ├── ui/
     │   └── routing_panel.html          # 单文件打包的纯中文 MCP App 交互面板
     └── tests/
+        ├── test_rust_engine.py         # 原生 Rust 引擎端到端协议与安全边界回归测试
         ├── test_codex_bridge_mcp.py    # 125 项真实子进程自动化测试
         ├── test_toolkit.py             # 22 项零 Token 工具箱单元测试
         └── test_routing_panel_ui.mjs   # 真实浏览器面板 UI 自动化测试
@@ -68,6 +76,7 @@ Windows PowerShell：
 
 ```powershell
 git clone https://github.com/Assiby11125/design-pipeline.git "$env:USERPROFILE\.gemini\config\plugins\design-pipeline"
+powershell -ExecutionPolicy Bypass -File "$env:USERPROFILE\.gemini\config\plugins\design-pipeline\scripts\build_rust.ps1" -ActivateNative
 ```
 
 > 说明：`mcp_config.json` 默认使用 `PATH` 中的 `python` 命令；若你的系统使用 `python3` 或特定 Python 路径，将 `mcp_config.json` 里的 `"command"` 改为对应可执行文件路径即可。
